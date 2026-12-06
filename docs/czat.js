@@ -31,7 +31,8 @@
       if (tsId !== null || !window.turnstile) return;
       miejsce.hidden = false;
       try {
-        tsId = window.turnstile.render(miejsce, { sitekey: val(C.turnstile), size: "flexible",
+        // 6.12 (Jacek: „za dużo na ekranie”): okienko Cloudflare tylko wtedy, gdy wymaga kliknięcia — zwykle niewidoczne
+        tsId = window.turnstile.render(miejsce, { sitekey: val(C.turnstile), size: "flexible", appearance: "interaction-only",
           callback: function (t) { tsTok = t; }, "expired-callback": function () { tsTok = ""; }, "error-callback": function () { tsTok = ""; } });
       } catch (e) { tsId = null; }
     };
@@ -69,7 +70,7 @@
     ".ath-lot{display:inline-block;width:2.6em;height:1em;position:relative;vertical-align:-.1em;margin-right:.3em;overflow:hidden;border-bottom:1px dashed rgba(91,103,120,.5)}" +
     ".ath-lot::before{content:'✈︎';position:absolute;left:0;top:-.15em;line-height:1;animation:ath-lot 1.1s linear infinite}@keyframes ath-lot{from{left:-1em}to{left:2.8em}}" +
     ".ath-sys{align-self:center;color:#5b6878;font-size:12.5px;text-align:center}.ath-m img{max-width:120px;border-radius:6px;display:block;margin-top:4px}" +
-    ".ath-ft{border-top:1px solid #e6eaf0;padding:8px;display:flex;gap:6px;align-items:flex-end}" +
+    ".ath-ft{border-top:1px solid #e6eaf0;padding:8px;display:flex;gap:6px;align-items:flex-end}.ath-ft[hidden]{display:none}" +
     ".ath-ft textarea{flex:1;resize:none;min-height:38px;max-height:120px;border:1px solid #cfd6df;border-radius:8px;padding:8px;font:inherit}" +
     ".ath-ft button{border:0;border-radius:8px;padding:9px 12px;cursor:pointer;font:600 14px inherit}" +
     ".ath-send{background:linear-gradient(180deg,#d98a10,#c77700);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.12)}.ath-att{background:#f3f5f8}.ath-thumbs{display:flex;gap:4px;padding:0 8px}" +
@@ -147,8 +148,8 @@
     btn.setAttribute("aria-expanded", String(!box.hidden));
     etykiety();
     if (!box.hidden && !msgs.childElementCount) {
-      dodaj("a", T("Cześć! Jestem asystentem AI (model Claude) — odpowiadam automatycznie i mogę się mylić. Pomogę Ci krok po kroku z instalacją i codzienną pracą bota. Napisz pytanie albo wklej zrzut ekranu.\nNie wpisuj tu haseł, tokenów ani danych osobowych — rozmowę przetwarza Anthropic (USA), szczegóły w polityce prywatności (aviationtaxhelp.pl/regulamin.html).",
-                   "Hi! I'm an AI assistant (Claude) — I answer automatically and can make mistakes. I can walk you through installing and using the bot, step by step. Ask a question or paste a screenshot.\nPlease don't type passwords, tokens or personal data here — messages are processed by Anthropic (USA); see the privacy policy (aviationtaxhelp.pl/regulamin.html)."));
+      dodaj("a", T("Cześć! Jestem asystentem AI (model Claude) — odpowiadam automatycznie i mogę się mylić. Pomogę Ci krok po kroku z instalacją i codzienną pracą z Tax Help. Napisz pytanie albo wklej zrzut ekranu.\nNie wpisuj tu haseł, tokenów ani danych osobowych — rozmowę przetwarza Anthropic (USA), szczegóły w polityce prywatności (aviationtaxhelp.pl/regulamin.html).",
+                   "Hi! I'm an AI assistant (Claude) — I answer automatically and can make mistakes. I can walk you through installing and using Tax Help, step by step. Ask a question or paste a screenshot.\nPlease don't type passwords, tokens or personal data here — messages are processed by Anthropic (USA); see the privacy policy (aviationtaxhelp.pl/regulamin.html)."));
     }
     if (!box.hidden) { tsPrzygotuj(); ta.focus(); }
   }
@@ -171,6 +172,7 @@
     var f = msgs.querySelector(".ath-form");
     if (f) f.remove();
     $(".ath-sup").classList.remove("on");
+    $(".ath-ft").hidden = zglosZAplikacji;              // z aplikacji (#zglos) czatu tu nie ma — jest w „Zapytaj asystenta”
   }
   function ustawPismo(wl) {
     trybPismo = wl;
@@ -225,6 +227,9 @@
   ta.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); wyslij(); } });
   $(".ath-send").addEventListener("click", wyslij);
 
+  // 23.11: aplikacja na iPhone'a otwiera stronę z „#czat” albo „#zglos” (zapamiętane na starcie — hash potem się zmienia)
+  var wAplikacji = location.hash === "#czat" || location.hash === "#zglos";
+  var zglosZAplikacji = location.hash === "#zglos";
   function post(url, dane) {
     return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dane) })
       .then(function (r) { return r.json().catch(function () { return { ok: false }; }); });
@@ -245,6 +250,7 @@
     czeka.insertAdjacentHTML("afterbegin", '<span class="ath-lot" aria-hidden="true"></span>');
     var dane = { rozmowa: rozmowa, pierwsza: pierwsza, jezyk: String(val(C.jezyk) || "en"), krok: val(C.krok) || "",
                  kontekst: val(C.kontekst) || "", wiadomosci: historia.slice(-12) };
+    if (wAplikacji) dane.zrodlo = "ios";       // pełen audyt 3 (R3): czat z aplikacji — serwer nie podaje cen ani zakupu poza App Store
     if (sesja) dane.sesja = sesja;
     else if (tsTok) { dane.turnstile = tsTok; tsZuzyty(); }
     if (pismo) dane.tryb = "pismo";
@@ -273,6 +279,8 @@
     if (msgs.querySelector(".ath-form")) { zamknijFormularz(); if (rodzaj === undefined) return; }   // drugi klik — wróć do czatu
     ustawPismo(false);
     $(".ath-sup").classList.add("on");
+    // 6.12 (Jacek: „dwa razy Wyślij — Wyślij zgłoszenie i Wyślij czatu — mylące”): przy formularzu pole czatu chowam
+    $(".ath-ft").hidden = true;
     var f = document.createElement("form");
     f.className = "ath-form";
     f.innerHTML =
@@ -293,6 +301,9 @@
       '<button type="button" class="ath-wroc">' + T("↩︎ Anuluj — wróć do czatu", "↩︎ Cancel — back to chat") + "</button>";
     msgs.appendChild(f);
     msgs.scrollTop = msgs.scrollHeight;
+    // 6.12 (Jacek: „zgłoszenie z aplikacji — jedno okienko, jedno Wyślij; czat jest w »Zapytaj asystenta«”): otwarte z aplikacji
+    // (#zglos) — bez „wróć do czatu”, zamyka się krzyżykiem
+    if (location.hash === "#zglos" || zglosZAplikacji) f.querySelector(".ath-wroc").hidden = true;
     f.querySelector(".ath-wroc").addEventListener("click", function () { zamknijFormularz(); ta.focus(); });
     var opis = f.querySelector("#ath-opis");
     function podpowiedz() {
@@ -314,6 +325,7 @@
       var zg = { email: em.value.trim(), opis: f.querySelector("#ath-opis").value.trim(),
         jezyk: String(val(C.jezyk) || "en"), krok: val(C.krok) || "", rozmowa: rozm, rozmowa_id: rozmowa,
         rodzaj: (f.querySelector('input[name="ath-rodzaj"]:checked') || {}).value || "" };
+      if (wAplikacji) zg.zrodlo = "ios";
       if (sesja) zg.sesja = sesja; else if (tsTok) { zg.turnstile = tsTok; tsZuzyty(); }
       post(C.wsparcie || "/api/wsparcie", zg).then(function (r) {
         if (r.turnstile) { b.disabled = false; tsPrzygotuj(); var m = box.querySelector(".ath-ts"); if (m) m.hidden = false; dodaj("sys", r.msg); return; }
