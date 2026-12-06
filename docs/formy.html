@@ -260,7 +260,7 @@ dialog.dm.film{width:min(1120px,calc(100vw - 24px));padding:0 0 12px}dialog.dm.f
 .vs tbody th{font-weight:600;color:var(--mut);width:18%;position:sticky;left:0;background:var(--panel)}
 .vs .us{background:color-mix(in srgb,var(--ink) 5%,var(--panel));color:var(--ink)}.vs thead .us{color:var(--ink)}
 .vs tr:last-child th,.vs tr:last-child td{border-bottom:0}
-.ref{border:1px dashed var(--mut);border-radius:12px;padding:14px 16px;margin:16px 0;background:var(--panel)}.ref p{margin:6px 0 0;color:var(--mut);font-size:15px}.ref #refMam{color:var(--ink)}
+.ref{border:1px dashed var(--mut);border-radius:12px;padding:14px 16px;margin:16px 0;background:var(--panel)}.ref p{margin:6px 0 0;color:var(--mut);font-size:15px}
 .honest{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:12px;padding:18px 20px;display:grid;gap:8px}
 .honest p{color:var(--mut)}
 
@@ -445,7 +445,7 @@ summary::after{transition:transform .25s}details[open] summary::after{content:"+
 .fk{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin:18px 0}
 .fk label{display:flex;flex-direction:column;gap:6px;font-weight:600} .fk input,.fk select{min-height:44px;font-size:17px;padding:0 12px;border:1px solid var(--line,#cbd3de);border-radius:10px}
 .wyn .r{margin:0 0 14px} .wyn .t{display:flex;justify-content:space-between;font-size:16px} .wyn .b{height:14px;border-radius:7px;background:#eef1f5;margin:5px 0} .wyn .b i{display:block;height:14px;border-radius:7px}
-.wer{padding:12px 14px;border-radius:10px;font-size:16px} .wer.ok{background:#eaf6ef} .wer.no{background:#fff4e5}</style></head><body>
+.wer{padding:12px 14px;border-radius:10px;font-size:16px} .wer.ok{background:#eaf6ef} .wer.no{background:#fff4e5}</style><meta name="robots" content="noindex"></head><body>
 <header class="sg"><div class="w sgw">
 <a class="logo" href="index.html" aria-label="Aviation Tax Help — home page" data-ph-pl="Aviation Tax Help — strona główna" data-ph-en="Aviation Tax Help — home page"><svg class="znak" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="7" fill="var(--ink)"/><path d="M6 19.5 L12.5 19.5 L15 9 L17.5 19.5 L24 19.5" fill="none" stroke="var(--bg)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="15" cy="9" r="2" fill="var(--c,#4fd1e8)"/></svg><span>Aviation Tax Help</span></a>
 <a class="wroc" href="index.html">← <span data-pl>Strona główna</span><span data-en>Home page</span></a>
@@ -481,7 +481,7 @@ function licz(){var p=n('fp'),ko=n('fko'),sp=parseFloat(document.getElementById(
  W.forEach(function(w){w.r=w[2].p+w[2].z});var mx=Math.max.apply(null,W.map(function(w){return w.r}))||1,best=W.slice().sort(function(a,b){return a.r-b.r})[0];
  var h=W.map(function(w){return '<div class="r" data-forma="'+w[0]+'"><div class="t"><b>'+w[1]+'</b><b class="razem">'+zl(w.r)+'</b></div><div class="b"><i style="width:'+Math.max(3,w.r/mx*100)+'%;background:'+w[3]+'"></i></div>'
   +'<small class="mut">'+T('podatek ','tax ')+zl(w[2].p)+' + '+T('zdrowotna ','health ')+zl(w[2].z)+'</small></div>'}).join('');
- h+=best[0]=='ryczalt'?'<p class="wer ok" id="werdykt">✅ '+T('Najtaniej wychodzi ryczałt — o '+zl(W.filter(function(w){return w!==best}).sort(function(a,b){return a.r-b.r})[0].r-best.r)+' mniej niż druga forma. Tax Help jest dla Ciebie.','The lump sum comes out cheapest — '+zl(W.filter(function(w){return w!==best}).sort(function(a,b){return a.r-b.r})[0].r-best.r)+' less than the next form. Tax Help is for you.')+' <a href="index.html#proba">'+T('Sprawdź za darmo →','Try it free →')+'</a></p>'
+ h+=best[0]=='ryczalt'?'<p class="wer ok" id="werdykt">✅ '+T('Najtaniej wychodzi ryczałt — o '+zl(W.filter(function(w){return w!==best}).sort(function(a,b){return a.r-b.r})[0].r-best.r)+' mniej niż druga forma. Tax Help jest dla Ciebie.','The lump sum comes out cheapest — '+zl(W.filter(function(w){return w!==best}).sort(function(a,b){return a.r-b.r})[0].r-best.r)+' less than the next form. Tax Help is for you.')+' <a href="szczegoly.html#proba">'+T('Sprawdź za darmo →','Try it free →')+'</a></p>'
   :'<p class="wer no" id="werdykt">⚠️ '+T('Przy tych kosztach taniej wychodzi '+best[1].toLowerCase()+' — o '+zl(W[0].r-best.r)+'. Tax Help liczy tylko ryczałt, więc w tej sytuacji nie jest dla Ciebie: zostań przy biurze.','With these costs '+best[1].toLowerCase()+' comes out cheaper — by '+zl(W[0].r-best.r)+'. Tax Help handles only the lump sum, so in this case it is not for you: stay with your accountant.')+'</p>';
  document.getElementById('wyn').innerHTML=h}
 ['fp','fko','fs','fz'].forEach(function(i){document.getElementById(i).addEventListener('input',licz);document.getElementById(i).addEventListener('change',licz)});
